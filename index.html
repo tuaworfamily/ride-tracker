@@ -1,0 +1,435 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#f4f8fb"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="app.webmanifest"><title>สมุดวิ่งรถ</title>
+<style>*{box-sizing:border-box}
+html{background:#f4f8fb;scroll-padding:16px}
+body{margin:auto;padding:0 16px 110px;max-width:1060px;font:16px/1.5 Arial,"Noto Sans Thai",sans-serif;color:#102742}
+button,input,select{font:inherit;color:inherit;border:0;background:none;padding:0;min-width:0}
+button{cursor:pointer}button:hover{filter:brightness(.93)}button:active{transform:scale(.97)}
+.row,header,h1,nav,.dock,.metrics,.category{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{height:76px}h1,h2{margin:0}h1{font-size:21px;letter-spacing:-.6px}h2{font-size:17px}
+svg{display:block;width:22px;height:22px;flex:none}
+h1 svg{width:40px;height:40px}
+#switch,#csv{background:white;padding:9px;border-radius:14px;font-weight:bold;font-size:13px;box-shadow:0 3px 14px #10274209}
+#switch{color:#007963;padding-inline:13px}
+main,.left,.right{display:grid;gap:16px;align-items:start;min-width:0}
+section,article,dialog{border:1px solid #edf1f5;border-radius:24px;background:white;box-shadow:0 7px 24px #20477308;padding:20px;min-width:0}
+article{overflow:hidden;padding:0;background:linear-gradient(145deg,#fff 35%,#edfcf7)}
+nav{margin:12px 12px 9px;background:#f1f5f8;border-radius:16px;padding:4px;gap:0}
+nav button{flex:1;font-size:14px;padding:8px 0;color:#566980;font-weight:600;border-radius:13px}
+nav button.active,.primary{background:#00886c;color:white;box-shadow:0 3px 10px #00886c25}
+#picker{justify-content:center;gap:14px;margin-bottom:10px;font-weight:600;font-size:14px}
+#picker button{width:32px;height:32px;border-radius:50%;background:#eff7f7;color:#167065;font:24px Arial}
+#period{position:relative;display:flex;align-items:center;gap:6px}#period svg{width:17px}
+#day{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.hero{position:relative;text-align:center;padding:0 10px 79px;isolation:isolate;font-size:14px;color:#566980}
+#status{font-size:11px;background:#e0f7ed;color:#007358;border-radius:20px;padding:4px 9px;margin-left:8px;vertical-align:middle}
+strong{display:block;font-size:clamp(36px,10.5vw,46px);line-height:1.22;letter-spacing:-1.6px;color:#0b2546;overflow-wrap:anywhere;margin:4px 0}
+@media(max-width:350px){.hero .details{font-size:12px;gap:6px}}
+.wave{position:absolute;bottom:0;left:0;width:100%;height:83px;z-index:-1}
+.category{position:relative;margin:-32px 12px 10px;padding:14px 3px;border-radius:19px;background:white;box-shadow:0 6px 20px #174c6414;text-align:center;gap:0}
+.category>div{flex:1;min-width:0;color:#536780;font-size:12px}
+b{display:block;overflow-wrap:anywhere}
+.category b{color:#112947;font-size:clamp(12px,3.5vw,16px);margin-top:3px}
+.badge{width:39px;height:39px;display:grid;place-items:center;border-radius:14px;background:var(--bg);color:var(--ink);flex:none}
+.category .badge{margin:0 auto 7px}
+#legacy{padding:12px;text-align:center}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;padding:5px 18px 18px;color:#546880;font-size:13px}
+.metrics span{display:flex;align-items:center;gap:6px}
+.metrics svg{width:24px;height:24px;padding:3px;border-radius:9px;color:#008563;background:#d7f8eb}
+.metrics b{font-size:clamp(18px,5.4vw,22px);color:#00836b;margin-top:4px}
+
+.metrics div:last-child svg{color:#cf4c30;background:#ffe8df}
+#cost{color:#bd452b}
+#fuelTotal{font-size:12px}
+#bars{display:flex;gap:4px;overflow:auto;padding:14px 0 0}
+#bars button{flex:1;min-width:32px;font-size:13px;color:#566980}
+#bars i{display:block;margin:0 auto 8px;width:58%;max-width:32px;border-radius:8px 8px 4px 4px;background:linear-gradient(#9ae958,#20c99f 46%,#1688d6)}
+#bars button:hover i{filter:saturate(1.6)}
+#platforms{margin-top:16px;font-size:14px}
+.track{position:relative;height:7px;border-radius:10px;background:#eef4f8;margin:14px 0 20px}
+#platforms>div:last-child .track{margin-bottom:10px}
+.track>div{height:100%;border-radius:inherit}
+.track .badge{position:absolute;left:var(--end);top:50%;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:var(--service);color:white;border:2px solid white;box-shadow:0 2px 5px #11294726}
+.track svg{width:16px;height:16px}
+
+small,p,footer{color:#65788e;font-size:13px;font-weight:400}
+footer,p{text-align:center;margin:20px auto}
+.details{margin:14px auto 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;font-size:13px;color:#60758b}
+.details b{display:inline;font-size:18px;color:#102742}.details svg{color:#008d77;display:inline-block;vertical-align:middle;margin:-3px 5px 0 0;width:18px;height:18px}
+.details>div+div,.metrics>div+div,.category>div+div{border-left:1px solid #deebed}
+.details>div>div{margin-top:4px}
+.details small{white-space:nowrap;font-size:12px}
+.category .badge svg{width:20px;height:20px}
+.category .badge{height:36px;width:36px;border-radius:12px}
+.category b,.details b,.metrics b,#net{font-variant-numeric:tabular-nums}
+.metrics{padding:6px 10px 14px;text-align:center;gap:0}
+.metrics span{justify-content:center}
+.metrics b{margin-top:5px}
+.expenseFoot{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 12px;padding:11px 8px;background:#eff8f6;color:#50697b}
+.expenseFoot small{font-size:12px}
+.expenseFoot small:empty{display:none}
+.entry{scroll-margin-bottom:110px;width:100%;text-align:left;padding:15px 0;border-bottom:1px solid #eef2f6;font-size:15px;gap:10px}
+.entry:last-child{border:none;padding-bottom:0}.entry span:last-child{margin-left:auto;text-align:right}.entry small{font-size:12px}
+.dock{position:fixed;bottom:0;left:50%;translate:-50% 0;width:min(560px,100%);background:white;padding:10px 10px calc(10px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;box-shadow:0 -4px 24px #0c385410;z-index:4}
+.dock button{flex:1;color:#63758c;font-size:12px;display:grid;justify-items:center;gap:4px}
+.dock .current{color:#00856c;font-weight:bold}
+#add{margin-top:-22px;color:#00785f;font-weight:bold}
+#add svg{width:54px;height:54px;padding:13px;border-radius:50%;background:linear-gradient(135deg,#81df46,#00b580 80%);color:white;box-shadow:0 5px 16px #00ae7438;border:3px solid white}
+dialog{margin:auto;width:min(450px,96vw);color:inherit;box-shadow:0 12px 60px #08203b30}dialog::backdrop{background:#10274266;backdrop-filter:blur(4px)}
+form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+form .row,.wide{grid-column:1/-1}form label{min-width:0;font-size:14px;color:#405772}
+form input,select{display:block;width:100%;font-size:16px;margin-top:5px;background:#f5f8fb;border:1px solid #e2ebef;border-radius:13px;padding:10px;color:#112947}
+form button{padding:10px 15px;border-radius:12px;background:#f2f6fa}#del{color:#c33a4c}.primary{flex:1}
+@media(min-width:800px){main{grid-template-columns:1.14fr 1fr}.dock{bottom:14px;border-radius:24px}}
+@media(max-width:799px){body{max-width:570px}}
+@media(max-width:380px){body{padding-inline:10px}.category{margin-inline:8px}section{padding:15px}h1{font-size:18px}.entry{font-size:13px}}
+@media(max-width:799px){
+body{padding-top:env(safe-area-inset-top);padding-bottom:calc(115px + env(safe-area-inset-bottom))}
+button{touch-action:manipulation}
+#switch,#csv,nav button,#picker button,form button{min-height:44px}
+#picker button,#csv{min-width:44px}
+dialog{max-height:94dvh;overflow-y:auto;overscroll-behavior:contain;padding:16px}
+form .row:last-child{position:sticky;bottom:-16px;background:white;padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+form input,select{scroll-margin-bottom:100px}
+body:has(dialog[open]){overflow:hidden}
+}
+
+#daily>.row{flex-wrap:wrap}
+#servicePeriod{color:#00775e;background:#e6f8f2;padding:3px 9px;border-radius:12px}
+#daily{padding:12px 17px 17px}
+#maintenanceTotal{display:block}
+.entry span{min-width:0;overflow-wrap:anywhere}
+.entry span:last-child{flex:none}
+#noteDelete{color:#be3442}
+#prefsMode{background:#e6f8f2;color:#00765d;padding:10px 12px;border-radius:12px}
+#prefsForm label{font-weight:600;color:#112947}
+#prefsForm input{margin-top:9px;font-weight:400}
+#prefsForm .primary{margin-top:10px}
+#prefsTitle{font-size:21px}
+body:has(#prefs[open]) #settings{color:#00856c}
+@media(max-width:600px){#prefs{width:100%;max-width:none;height:100dvh;max-height:none;border-radius:0;padding:calc(18px + env(safe-area-inset-top)) 20px calc(18px + env(safe-area-inset-bottom))}}
+#deleteBox{max-width:360px;text-align:center;padding:22px}
+#deleteBox p{overflow-wrap:anywhere;margin:12px 0 20px;font-size:15px}
+#deleteBox button{flex:1;padding:12px 6px;font-weight:600;border-radius:14px;background:#f0f4f8}
+#deleteBox #confirmDelete{background:#c72540;color:white}
+#deleteError{color:#b32339;margin-bottom:10px}
+#del,#noteDelete{color:#bd233e;background:#fff0f2}
+</style>
+<body id="home"><header><h1><svg viewBox="0 0 44 44"><defs><linearGradient id="logo" x2=".6" y2="1"><stop stop-color="#a6ee48"/><stop offset=".5" stop-color="#00bf91"/><stop offset="1" stop-color="#0977cc"/></linearGradient></defs><path fill="url(#logo)" d="M3 33 16 8Q22-2 28 8L40 33Q44 43 33 39L22 33 11 39Q0 43 3 33Z"/><path fill="none" stroke="white" stroke-width="3" stroke-linecap="round" d="M15 35C15 25 32 27 23 19Q19 15 23 10"/></svg>สมุดวิ่งรถ</h1><div class="row"><button id="switch"></button><button id="csv" title="ส่งออก CSV" aria-label="ส่งออก CSV"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button></div></header>
+<main><div class="left"><article><nav><button>วัน</button><button>สัปดาห์</button><button>เดือน</button><button>ปี</button><button>ทั้งหมด</button></nav><div class="row" id="picker"><button id="prev" aria-label="ก่อนหน้า">‹</button><label id="period"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v15H4zM8 3v5m8-5v5M4 11h16"/></svg><span id="range"></span><input id="day" type="date" aria-label="เลือกวันที่"></label><button id="next" aria-label="ถัดไป">›</button></div>
+<div class="hero"><span id="heading"></span><b style="display:inline" id="status"></b><br><strong id="net"></strong><div class="details"><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7a2 2 0 1 0 0-4 2 2 0 1 0 0 4m14 14a2 2 0 1 0 0-4 2 2 0 1 0 0 4M7 5h9a3.5 3.5 0 0 1 0 7H8a3.5 3.5 0 0 0 0 7h9"/></svg>ระยะทาง<div><b id="distance"></b> <small>กม.</small></div></div><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18a10 10 0 1 1 18 0zM12 14l4-6"/></svg>รายได้เฉลี่ย<div><b id="rate"></b> <small>/ กม.</small></div></div></div>
+
+<svg class="wave" viewBox="0 0 500 150" preserveAspectRatio="none" aria-hidden="true"><defs>
+<linearGradient id="lime" x1="0" y1=".8" x2="1" y2=".1"><stop stop-color="#4acfe5"/><stop offset=".55" stop-color="#42deb0"/><stop offset="1" stop-color="#bcf252"/></linearGradient>
+<linearGradient id="ocean"><stop stop-color="#62dcef"/><stop offset=".45" stop-color="#039bcf"/><stop offset="1" stop-color="#00c687"/></linearGradient></defs>
+<path fill="url(#lime)" d="M0 99C91 40 112 118 190 86S293 137 365 53Q428 -26 500 23V150H0Z"/>
+<path fill="url(#ocean)" opacity=".7" d="M0 90C109 144 125 26 219 82S342 107 400 66Q458 23 500 67V150H0Z"/>
+<path fill="url(#ocean)" opacity=".78" d="M0 116Q68 57 150 99T330 95T500 89V150H0Z"/></svg></div>
+<div class="category"><div><span class="badge" style="--bg:#fff1d9;--ink:#ec8500"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8v9l9 5 9-5V8z M3 8l9 5 9-5M12 13v9M7 6l9 5"/></svg></span>ค่าจัดส่ง<b id="delivery"></b></div><div><span class="badge" style="--bg:#e4f1ff;--ink:#247cea"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v6a4 4 0 0 1-8 0zM8 5H3q0 6 6 6M16 5h5q0 6-6 6M12 13v7m-5 1h10"/></svg></span>อินเซนทีฟ<b id="bonus"></b></div><div><span class="badge" style="--bg:#ffe7f0;--ink:#f34180"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 3 12C-2 5 7 0 12 7c5-7 14-2 9 5Z"/></svg></span>ทิป<b id="tips"></b></div></div><div class="wide" id="legacy" hidden>ทิปและโบนัสจากรายการเดิม<b id="past"></b></div><div class="metrics">
+<div><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"><path d="M18 6 6 18M6 8v10h10"/></svg>รายได้รวม</span><b id="income"></b></div>
+<div><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"><path d="M6 18 18 6M8 6h10v10"/></svg>ค่าใช้จ่าย</span><b id="cost"></b></div>
+</div><div class="expenseFoot"><small id="fuelTotal"></small><small id="maintenanceTotal"></small><small id="otherTotal"></small></div></article>
+<div id="analytics" class="left">
+<section id="daily">
+<div class="row"><h2>รายได้แยกตามบริการ</h2><small id="servicePeriod"></small></div>
+<div id="platforms"></div>
+</section>
+<section id="chart"><h2 id="caption"></h2><div id="bars"></div></section>
+
+</div></div><div class="right"><section id="history"><div class="row"><h2>ประวัติรายการ</h2><small id="total"></small></div><div id="list"></div></section>
+</div></main><div class="dock"><button data-target="home"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 12 3l8 7v11h-6v-7h-4v7H4Z"/></svg>หน้าหลัก</button><button data-target="analytics"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10h3v10zM11 20V4h3v16zM18 20v-7h3v7z"/></svg>สถิติ</button><button id="add" aria-haspopup="dialog" aria-controls="choices"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/></svg>เพิ่มรายการ</button><button data-target="history"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18l-4-2-3 2-3-2-4 2zM9 8h6M9 12h4"/></svg>รายการ</button><button id="settings" aria-haspopup="dialog" aria-controls="prefs"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M10 2h4l.7 2.5 2.1 1.2 2.5-.6 2 3.5-1.8 1.9v3l1.8 1.9-2 3.5-2.5-.6-2.1 1.2L14 22h-4l-.7-2.5-2.1-1.2-2.5.6-2-3.5 1.8-1.9v-3L2.7 8.6l2-3.5 2.5.6 2.1-1.2Z"/><circle cx="12" cy="12" r="3.5"/></svg>ตั้งค่า</button></div><footer>ข้อมูลเก็บไว้ในเบราว์เซอร์นี้เท่านั้น · ส่งออก CSV เพื่อสำรองข้อมูลทั้งหมด</footer>
+<dialog id="deleteBox" aria-labelledby="deleteTitle" aria-describedby="deleteInfo">
+<h2 id="deleteTitle">ลบรายการนี้หรือไม่?</h2>
+<p id="deleteInfo"></p>
+<div id="deleteError" role="alert"></div>
+<div class="row"><button id="cancelDelete" autofocus>ยกเลิก</button><button id="confirmDelete">ยืนยันการลบ</button></div>
+</dialog>
+<dialog id="choices" aria-labelledby="choiceTitle">
+<div class="row"><h2 id="choiceTitle">เพิ่มรายการ</h2><button onclick="this.closest('dialog').close()">ปิด</button></div>
+<div class="actions">
+<button id="ride"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 12l2-6h14l2 6v7H3zM3 12h18M6 15h2m8 0h2M5 19v2m14-2v2"/></svg>บันทึกงานวิ่ง</button>
+<button id="stop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 8v8m4-8v8"/></svg>หยุดวิ่ง</button>
+</div></dialog>
+<dialog id="prefs" aria-labelledby="prefsTitle"><form id="prefsForm">
+<div class="row"><h2 id="prefsTitle">ตั้งค่า</h2><button type="button" onclick="this.closest('dialog').close()">ปิด</button></div>
+<small id="prefsMode" class="wide"></small><label class="wide">ค่าน้ำมัน (บาท/กม.)<input id="price" type="number" min="0" max="9999" step=".01" inputmode="decimal" required></label>
+<small class="wide">ใช้กับรายการใหม่เท่านั้น รายการเดิมจะใช้อัตราเดิม</small>
+<button class="primary wide">บันทึกการตั้งค่า</button></form></dialog>
+<dialog id="noteBox"><form id="noteForm">
+<div class="row"><h2 id="noteTitle"></h2><button type="button" onclick="this.closest('dialog').close()">ปิด</button></div>
+<label class="wide">วันที่<input type="date" id="noteDate" required></label>
+<label class="wide"><span id="noteLabel"></span><input id="memo" maxlength="160" required pattern=".*[^ ].*"></label>
+<label class="wide" id="amountLabel">ค่าใช้จ่าย (บาท)<input type="number" min=".01" max="99999999" step=".01" inputmode="decimal" id="amount" required></label>
+<small id="noteHint" class="wide"></small>
+<div class="row"><button type="button" id="noteDelete">ลบรายการ</button><button class="primary">บันทึก</button></div>
+</form></dialog>
+<dialog id="box"><form id="form"><div class="row"><h2 id="title"></h2><button type="button" onclick="box.close()">ปิด</button></div>
+<label>วันที่<input type="date" name="date" required></label><label>บริการ<select name="service" required><option>Grab Bike<option>Grab Car<option>Bolt</select></label>
+<input type="hidden" name="count" value="1"><label class="wide">ระยะทาง (กม.)<input name="km" type="number"></label>
+<label class="wide">รายได้จากการจัดส่งหลังหักค่าธรรมเนียม (บาท)<input name="fare" type="number"></label>
+<label class="wide" id="oldTip" hidden>ทิปและโบนัสเดิม (บาท)<input name="tip" type="number"></label><label>อินเซนทีฟ (บาท)<input name="incentive" type="number"></label><label>ทิป (บาท)<input name="customerTip" type="number"></label><label>ค่าน้ำมัน (บาท)<input type="hidden" name="fuelRate"><input type="hidden" name="fuelMode"><input name="fuel" type="number" aria-describedby="fuelHint"></label>
+<label>ค่าบำรุงรักษา (บาท)<input name="maintenance" type="number"></label>
+<small class="wide" id="fuelHint"></small>
+<label class="wide">ค่าใช้จ่ายอื่น (บาท)<input name="other" type="number"></label>
+<label class="wide" id="repairDetails" hidden>รายละเอียดการบำรุงรักษา (ถ้ามี)<input name="memo" maxlength="160" placeholder="เช่น เปลี่ยนน้ำมันเครื่อง"></label><div class="row"><button type="button" id="del">ลบรายการ</button><button class="primary">บันทึก</button></div></form></dialog>
+<script>
+const $=id=>document.getElementById(id), f=$('form'), key='grab-log-v1', tabs=[...document.querySelectorAll('nav button')]
+const iso=d=>new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10),today=()=>iso(new Date()), fmt=n=>n.toLocaleString('th-TH',{maximumFractionDigits:2}), cash=n=>'฿'+n.toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2}), thai=s=>new Date(s+'T12:00').toLocaleDateString('th-TH',{dateStyle:'medium'})
+let data=[],mode=1,index
+function sample(){
+return [[27,20,2030],[26,12,1500],[25,12,1540],[25,3,360],[24,8,950],[23,11,1476],[23,3,324],[22,15,1850],[21,9,1160],[21,3,340]]
+.map(([day,count,fare])=>({date:'2026-12-'+day,service:count===3?(day===25?'Grab Car':'Grab Bike'):'Bolt',count,km:count*(count===3?6:10),fare:fare-count*12,customerTip:count*2,incentive:count*10,tip:0,fuel:count*(count===3?6:10),fuelMode:'auto',other:0}))
+}
+const anchor=()=>demo?'2026-12-27':today()
+let demo=true
+try{demo=localStorage.getItem(key+'.view')==='demo'||(!localStorage.getItem(key)&&!localStorage.getItem(key+'.view'))}catch{}
+let prefs
+const prefsKey=()=>key+(demo?'.demoPrefs.'+today():'.prefs')
+function loadView(){
+ prefs={price:1}
+ try{Object.assign(prefs,JSON.parse(localStorage.getItem(prefsKey())))}catch{}
+ data=demo?sample():[]
+ try{
+ const stored=localStorage.getItem(demo?key+'.demo2.'+today():key)
+ if(stored)data=JSON.parse(stored)
+ for(const r of data){
+  if(r.service==='GrabBike')r.service='Grab Bike'
+  if(r.service==='GrabCar')r.service='Grab Car'
+  if(demo&&r.service==='Grab')r.service=r.date==='2026-12-25'?'Grab Car':'Grab Bike'
+ }
+ }catch{if(!demo)alert('อ่านข้อมูลไม่ได้ กรุณาตรวจสอบการตั้งค่าเบราว์เซอร์')}
+ $('status').textContent=demo?'ข้อมูลตัวอย่าง':'ข้อมูลของฉัน'
+ $('switch').textContent=demo?'ใช้ข้อมูลของฉัน':'ดูตัวอย่าง'
+ $('add').lastChild.textContent=demo?'ลองเพิ่ม':'เพิ่มรายการ'
+ document.querySelector('footer').textContent=demo?'ข้อมูลสมมติสำหรับทดลองใช้งาน แยกจากข้อมูลจริงและเริ่มใหม่ทุกวัน':'ข้อมูลเก็บไว้ในเบราว์เซอร์นี้เท่านั้น · ส่งออก CSV เพื่อสำรองข้อมูลทั้งหมด'
+}
+$('switch').onclick=()=>{
+ demo=!demo
+ try{localStorage.setItem(key+'.view',demo?'demo':'real')}catch{}
+ loadView();mode=1;$('day').value=anchor();render()
+}
+loadView()
+$('day').value=anchor()
+for(let el of f.querySelectorAll('[type=number]')){el.min=0;el.max=99999999;if(el.name!='count'){el.step='.01';el.placeholder='0.00';el.inputMode='decimal'}}
+const plus=r=>+r.fare + Number(r.incentive||0) + Number(r.customerTip||0) + Number(r.tip||0),minus=r=>+r.fuel + +r.other + Number(r.maintenance||0)
+function serviceIcon(service){return service==='Bolt'?'<span class="badge" style="--bg:#e8efff;--ink:#2863ef"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 10-13h-8z"/></svg></span>':service==='Grab Bike'?'<span class="badge" style="--bg:#d9faee;--ink:#008867"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0m14 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0M5 17l4-8h7l-4 8H5m7 0L8 6H5m14 11L15 4h-3"/></svg></span>':'<span class="badge" style="--bg:#e4f5fc;--ink:#04759b"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l2-6h14l2 6v7H3zM3 12h18M6 15h2m8 0h2M5 19v2m14-2v2"/></svg></span>'}
+function render(){
+tabs.forEach((t,i)=>t.classList.toggle('active',i===mode))
+let s=$('day').value||today(),a=new Date(s+'T12:00'),b=new Date(a)
+if(mode===1){a.setDate(a.getDate()-(a.getDay()+6)%7);b=new Date(a);b.setDate(a.getDate()+6)}
+if(mode===2){a.setDate(1);b.setMonth(b.getMonth()+1,0)}
+if(mode===3){a.setMonth(0,1);b.setMonth(11,31)}
+let lo=iso(a),hi=iso(b),rows=data.filter(r=>mode===4||r.date>=lo&&r.date<=hi).sort((x,y)=>y.date.localeCompare(x.date))
+const sum=fn=>rows.reduce((v,r)=>v+Math.round(fn(r)*100),0)/100
+$('net').textContent=cash(sum(r=>plus(r)-minus(r)));$('income').textContent=cash(sum(plus));$('cost').textContent=cash(sum(minus))
+$('delivery').textContent=cash(sum(r=>+r.fare))
+$('bonus').textContent=cash(sum(r=>Number(r.incentive||0)))
+$('tips').textContent=cash(sum(r=>Number(r.customerTip||0)))
+const oldTips=sum(r=>Number(r.tip||0))
+$('legacy').hidden=!oldTips
+$('past').textContent=cash(oldTips)
+$('fuelTotal').textContent='ค่าน้ำมัน '+cash(sum(r=>+r.fuel))
+const otherCosts=sum(r=>+r.other)
+$('otherTotal').textContent=otherCosts?'อื่น ๆ '+cash(otherCosts):''
+const repairs=sum(r=>Number(r.maintenance||0))
+$('maintenanceTotal').textContent=repairs?'บำรุงรักษา '+cash(repairs):''
+$('servicePeriod').textContent=['รายวัน','รายสัปดาห์','รายเดือน','รายปี','ทั้งหมด'][mode]
+const income=sum(plus),km=sum(r=>+r.km)
+$('heading').textContent='รายได้สุทธิ'+['รายวัน','รายสัปดาห์','รายเดือน','รายปี','ทั้งหมด'][mode]
+
+$('distance').textContent=fmt(km)
+$('rate').textContent=km?cash(income/km):'—'
+$('total').textContent=rows.length+' รายการ'
+$('picker').style.display=mode===4?'none':'flex'
+$('range').textContent=[thai(lo),(lo.slice(0,7)===hi.slice(0,7)?a.getDate():thai(lo))+' – '+thai(hi),a.toLocaleDateString('th-TH',{month:'long',year:'numeric'}),a.getFullYear()+543][mode]||''
+
+const groups=new Map()
+for(const r of rows){
+ if(r.kind)continue
+ const name=r.service
+ groups.set(name,(groups.get(name)||0)+Math.round(plus(r)*100))
+}
+$('platforms').innerHTML=groups.size?'':'ยังไม่มีรายการ'
+for(const [name,cents] of [...groups].sort((a,b)=>Number(a[0]==='Bolt')-Number(b[0]==='Bolt') || b[1]-a[1])){
+ const pct=income?cents/income:0,color=name==='Bolt'?'#2863ef':name==='Grab Bike'?'#009e57':name==='Grab Car'?'#007466':'#9473cc'
+ const div=document.createElement('div')
+ div.innerHTML='<div class="row"><b></b><span>'+cash(cents/100)+'　<small>'+Math.round(pct)+'%</small></span></div><div class="track" style="--service:'+color+';--end:'+pct+'%"><div style="background:var(--service);width:var(--end)"></div>'+serviceIcon(name)+'</div>'
+ div.querySelector('b').textContent='● '+name
+ div.querySelector('b').style.color=color
+ $('platforms').append(div)
+}
+$('chart').hidden=!mode||!groups.size
+$('caption').textContent=['','รายได้รายวันในสัปดาห์นี้','รายได้รายวันในเดือนนี้','รายได้รายเดือน','รายได้รายปี'][mode]
+$('bars').replaceChildren()
+if(mode&&rows.length){
+ const buckets=new Map()
+ if(mode<4)for(let d=new Date(a);d<=b;mode===3?d.setMonth(d.getMonth()+1):d.setDate(d.getDate()+1))buckets.set(iso(d).slice(0,mode===3?7:10),0)
+ for(let r of rows){
+ const k=r.date.slice(0,mode===4?4:mode===3?7:10)
+ buckets.set(k,(buckets.get(k)||0)+Math.round(plus(r)*100))
+ }
+ const max=Math.max(1,...buckets.values())
+ for(const [k,v] of [...buckets].sort()){
+ const date=k+['','','','-01','-01-01'][mode],d=new Date(date+'T12:00')
+ const label=['',['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'][d.getDay()],d.getDate(),d.toLocaleDateString('th-TH',{month:'short'}),d.getFullYear()+543][mode]
+ const btn=document.createElement('button')
+ btn.title=label+' '+cash(v/100)
+ btn.innerHTML='<div style="height:100px;display:flex;align-items:end"><i style="height:'+Math.max(2,v/max*90)+'px"></i></div>'+label
+ btn.onclick=()=>{$('day').value=date;mode=mode===4?3:mode===3?2:0;render()}
+ $('bars').append(btn)
+ }
+}
+$('list').innerHTML=rows.length?'':'<p>ยังไม่มีรายการในช่วงนี้</p>'
+for(let r of rows){
+let btn=document.createElement('button');btn.className='row entry'
+btn.innerHTML='<span><b></b><small></small></span><span><b></b><small>แก้ไข ›</small></span>'
+btn.querySelector('b').textContent=r.service+' · '+fmt(+r.km)+' กม.'
+btn.querySelector('small').textContent=thai(r.date)+(+r.maintenance?' · บำรุงรักษา '+cash(+r.maintenance):'')
+btn.querySelectorAll('b')[1].textContent=cash(plus(r))
+btn.insertAdjacentHTML('afterbegin',serviceIcon(r.service))
+if(r.kind){
+ const repair=r.kind==='repair'
+ btn.querySelector('.badge').remove()
+ btn.querySelector('b').textContent=repair?'บำรุงรักษา':'หยุดวิ่ง'
+ btn.querySelector('small').textContent=thai(r.date)+' · '+r.memo
+ btn.querySelectorAll('b')[1].textContent=repair?cash(-r.maintenance):''
+ btn.querySelectorAll('b')[1].style.color='#bd452b'
+}
+btn.onclick=()=>r.kind?openNote(r.kind,data.indexOf(r)):edit(data.indexOf(r));$('list').append(btn)
+}}
+tabs.forEach((t,i)=>t.onclick=()=>{mode=i;render()})
+function move(n){
+ const d=new Date(($('day').value||anchor())+'T12:00')
+ if(mode<2)d.setDate(d.getDate()+n*(mode?7:1))
+ else if(mode===2)d.setMonth(d.getMonth()+n,1)
+ else d.setFullYear(d.getFullYear()+n,0,1)
+ $('day').value=iso(d);render()
+}
+$('prev').onclick=()=>move(-1)
+$('next').onclick=()=>move(1)
+$('day').onclick=()=>{try{$('day').showPicker()}catch{}}
+$('day').onchange=()=>{if(mode===4)mode=1;render()}
+$('settings').onclick=()=>{
+ $('prefsMode').textContent=demo?'ข้อมูลตัวอย่าง · การตั้งค่านี้ใช้เฉพาะโหมดทดลอง':'ข้อมูลของฉัน'
+ $('price').value=prefs.price
+ $('prefs').showModal();$('prefsForm').querySelector('button').focus()
+}
+$('prefsForm').onsubmit=e=>{
+ e.preventDefault()
+ const next={price:+$('price').value}
+ try{localStorage.setItem(prefsKey(),JSON.stringify(next))}catch{return alert('บันทึกการตั้งค่าไม่ได้')}
+ prefs=next;$('prefs').close();render()
+}
+let noteKind
+function openNote(kind,i=-1){
+ index=i;noteKind=kind
+ const repair=kind==='repair', r=data[i]
+ $('noteTitle').textContent=(demo?'ตัวอย่าง · ':'')+(repair?'ค่าบำรุงรักษา':'หยุดวิ่ง')
+ $('noteDate').value=r?.date||(mode===4?anchor():$('day').value||anchor())
+ $('noteLabel').textContent=repair?'รายการบำรุงรักษา':'เหตุผลการหยุดวิ่ง'
+ $('memo').placeholder=repair?'เช่น เปลี่ยนน้ำมันเครื่อง':'เช่น ฝนตกหนัก รถเสีย หรือพักผ่อน'
+ $('memo').value=r?.memo||''
+ $('amountLabel').hidden=$('amount').disabled=!repair
+ $('amount').value=r?.maintenance||''
+ $('noteHint').textContent=repair?'หักจากรายได้สุทธิในวันที่เลือก ไม่ต้องกรอกซ้ำในค่าใช้จ่ายอื่น':'บันทึกได้แม้ไม่มีงานวิ่ง โดยไม่เปลี่ยนยอดรายได้'
+ $('noteDelete').hidden=i<0
+ $('noteBox').showModal()
+}
+$('stop').onclick=()=>{$('choices').close();openNote('stop')}
+
+$('noteForm').onsubmit=e=>{
+ e.preventDefault()
+ const memo=$('memo').value.trim()
+ if(!memo)return alert('กรุณากรอกรายละเอียด')
+ save({kind:noteKind,date:$('noteDate').value,memo,maintenance:noteKind==='repair'?+$('amount').value:0,service:'',km:0,fare:0,fuel:0,other:0})
+}
+const {km,fuel,fuelMode,fuelRate}=f.elements
+function updateFuel(){
+ const estimate=Math.round(Math.round(+km.value*100)*Math.round(+fuelRate.value*100)/100)/100
+ if(fuelMode.value==='auto')fuel.value=estimate.toFixed(2)
+ $('fuelHint').textContent=fuelMode.value==='auto'?'ประมาณค่าน้ำมัน '+fmt(+fuelRate.value)+' บาท/กม. กรอกยอดจริงแทนได้':'ใช้ยอดที่กรอก ล้างช่องเพื่อใช้ค่าประมาณ '+cash(estimate)+' ('+fmt(+fuelRate.value)+' บาท/กม.)'
+}
+km.oninput=updateFuel
+fuel.oninput=()=>{
+ fuelMode.value=fuel.value===''?'auto':'manual'
+ if(fuel.value===''){fuel.placeholder=(+km.value*+fuelRate.value).toFixed(2);$('fuelHint').textContent='จะใช้ค่าประมาณ '+fmt(+fuelRate.value)+' บาท/กม. เมื่อบันทึก';return}
+ updateFuel()
+}
+function showRepairDetails(){
+ const active=+f.elements.maintenance.value>0
+ $('repairDetails').hidden=f.elements.memo.disabled=!active
+}
+f.elements.maintenance.oninput=showRepairDetails
+function edit(i){
+const select=f.elements.service
+select.querySelector('[data-old]')?.remove()
+const old=data[i]?.service
+if(old&&![...select.options].some(o=>o.value===old)){
+ const option=new Option(old+' (รายการเดิม)',old)
+ option.dataset.old='1'
+ select.add(option)
+}
+$('oldTip').hidden=!Number(data[i]?.tip)
+index=i;f.reset();f.elements.count.value="1";$('title').textContent=demo?'ทดลองบันทึกตัวอย่าง':i<0?'เพิ่มรายการ':'แก้ไขรายการ';$('del').hidden=i<0
+for(let [k,v] of Object.entries(data[i]||{date:mode===4?anchor():$('day').value||today()}))f.elements[k].value=v
+fuelRate.value=data[i]?.fuelRate??(i<0?prefs.price:1)
+fuelMode.value=data[i]?.fuelMode||(i<0?'auto':'manual')
+updateFuel()
+showRepairDetails();$('box').showModal();$('box').scrollTop=0}
+$('add').onclick=()=>{
+ $('choiceTitle').textContent=demo?'เพิ่มข้อมูลตัวอย่าง':'เพิ่มรายการ'
+ $('choices').showModal()
+}
+$('ride').onclick=()=>{$('choices').close();edit(-1)}
+function save(r){
+let next=data.slice()
+if(!r)next.splice(index,1);else if(index<0)next.unshift(r);else next[index]=r
+try{localStorage.setItem(demo?key+'.demo2.'+today():key,JSON.stringify(next))}catch{
+ if(!r){$('deleteError').textContent='ลบไม่ได้ กรุณาอนุญาตให้เบราว์เซอร์จัดเก็บข้อมูล';return}
+ return alert('บันทึกไม่ได้ กรุณาตรวจสอบพื้นที่จัดเก็บ')
+}
+if(!r)$('deleteBox').close()
+index=-1
+data=next;if(r)$('day').value=r.date;$('box').close();$('noteBox').close();render()}
+f.onsubmit=e=>{
+ e.preventDefault()
+ updateFuel()
+ const record=Object.fromEntries(new FormData(f))
+ if(index<0 && +record.maintenance>0 && !+record.km && !plus(record) && !+record.fuel && !+record.other){
+  record.kind='repair'
+  record.service=''
+  record.memo=record.memo.trim()||'ค่าบำรุงรักษา'
+ }
+ save(record)
+}
+$('del').onclick=$('noteDelete').onclick=()=>{
+ const r=data[index]
+ if(!r)return
+ const detail=r.kind==='stop'?'หยุดวิ่ง · '+r.memo:r.kind==='repair'?'บำรุงรักษา · '+r.memo+' · '+cash(+r.maintenance):r.service+' · '+fmt(+r.km)+' กม. · '+cash(plus(r))
+ $('deleteInfo').textContent=thai(r.date)+' · '+detail
+ $('deleteError').textContent=''
+ $('deleteBox').showModal()
+}
+$('cancelDelete').onclick=()=>$('deleteBox').close()
+$('confirmDelete').onclick=()=>{
+ if($('deleteBox').open && data[index])save(null)
+}
+$('csv').onclick=()=>{
+let lines=['วันที่,บริการ,ระยะทาง (กม.),รายได้จากการจัดส่ง,อินเซนทีฟ,ทิป,ทิปและโบนัสเดิม,น้ำมัน,ค่าใช้จ่ายอื่น,ค่าบำรุงรักษา,สุทธิ,ประเภท,รายละเอียด,อัตราน้ำมันต่อกม.',...data.map(r=>[r.date,r.service,r.km,r.fare,r.incentive||0,r.customerTip||0,r.tip||0,r.fuel,r.other,r.maintenance||0,(plus(r)-minus(r)).toFixed(2),r.kind==='repair'?'บำรุงรักษา':r.kind==='stop'?'หยุดวิ่ง':'งานวิ่ง','"'+(r.memo||'').replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"',r.fuelMode==='auto'?(r.fuelRate??1):''].join(','))]
+let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download=(demo?'grab-demo-':'grab-')+today()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
+render()
+
+const links=[...document.querySelectorAll('.dock [data-target]')]
+for(const link of links)link.onclick=()=>{
+ const target=link.dataset.target
+
+ if(target==='home')window.scrollTo(0,0)
+ else $(target).scrollIntoView()
+ highlight(target)
+}
+function highlight(id){links.forEach(el=>el.classList.toggle('current',el.dataset.target===id))}
+highlight('home')
+addEventListener('scroll',()=>{
+ const id=scrollY<30?'home':$('history').getBoundingClientRect().top<innerHeight*.4?'history':'analytics'
+ highlight(id)
+},{passive:true})
+</script></body></html>
