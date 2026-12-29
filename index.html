@@ -110,7 +110,7 @@ body:has(#prefs[open]) #settings{color:#00856c}
 #deleteBox{max-width:360px;text-align:center;padding:22px}
 #deleteBox p{overflow-wrap:anywhere;margin:12px 0 20px;font-size:14px}
 #deleteBox button{flex:1;padding:12px 6px;font-weight:600;border-radius:14px;background:#f0f4f8}
-#resetAll{background:#fff1f3;color:#b92038;margin-top:10px}#wipe button{min-height:44px;padding:10px;border-radius:12px}#erase,#deleteBox #confirmDelete{background:#c72540;color:white}
+#resetAll{background:#fff1f3;color:#b92038;margin-top:10px}#statement[hidden]{display:none}#importBtn{color:#00765d;background:#e6f8f2}#review button,#wipe button{min-height:44px;padding:10px;border-radius:12px}#erase,#deleteBox #confirmDelete{background:#c72540;color:white}
 #deleteError{color:#b32339;margin-bottom:10px}
 #del,#noteDelete{color:#bd233e;background:#fff0f2}
 </style>
@@ -154,7 +154,16 @@ body:has(#prefs[open]) #settings{color:#00856c}
 <small id="prefsMode" class="wide"></small><label class="wide">ค่าน้ำมัน (บาท/กม.)<input id="price" type="number" min="0" max="9999" step=".01" inputmode="decimal" required></label>
 <small class="wide">ใช้กับรายการใหม่เท่านั้น รายการเดิมจะใช้อัตราเดิม</small>
 <button class="primary wide">บันทึกการตั้งค่า</button>
+<button type="button" class="wide" id="importBtn">นำเข้ารายงาน (.json)</button>
+<input hidden type="file" accept=".json,application/json" id="statement">
 <button type="button" id="resetAll" class="wide">ล้างข้อมูลทั้งหมด</button></form></dialog>
+<dialog id="review">
+<h2>นำเข้ารายได้ประจำสัปดาห์</h2>
+<p id="summary"></p>
+<label>บริการ<select id="provider"><option>Grab Bike</option><option>Grab Car</option><option>Bolt</option></select></label>
+<p>บันทึกอินเซนทีฟแยกในวันอาทิตย์สิ้นสัปดาห์ ยอดนี้ยังไม่หักค่าใช้จ่ายในการวิ่ง</p>
+<div class="row"><button id="discard">ยกเลิก</button><button id="accept" class="primary">นำเข้า</button></div>
+</dialog>
 <dialog id="wipe" aria-labelledby="wipeTitle">
 <h2 id="wipeTitle">ล้างข้อมูลทั้งหมด?</h2>
 <p>ลบรายการจริงและข้อมูลตัวอย่างทุกวัน รวมถึงวันหยุดและการตั้งค่าในเบราว์เซอร์นี้ถาวร กู้คืนไม่ได้ ค่าน้ำมันจะกลับเป็น 1 บาท/กม.</p>
@@ -182,6 +191,45 @@ const $=id=>document.getElementById(id), f=$('form'), key='grab-log-v1', tabs=[.
 const iso=d=>new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10),today=()=>iso(new Date()), fmt=n=>n.toLocaleString('th-TH',{maximumFractionDigits:2}), cash=n=>'฿'+n.toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2}), thai=s=>new Date(s+'T12:00').toLocaleDateString('th-TH',{dateStyle:'medium'})
 let data=[],mode=1,index
 const anchor=today
+let pending
+$('importBtn').onclick=()=>$('statement').click()
+$('discard').onclick=()=>$('review').close()
+$('statement').onchange=async e=>{
+ const file=e.target.files[0]
+ e.target.value=''
+ if(!file)return
+ try{
+  if(file.size>20000)throw Error()
+  const {end,fares,bonus}=JSON.parse(await file.text())
+  const d=new Date(end+'T12:00')
+  const amount=x=>Number.isFinite(x)&&x>=0&&x<=99999999
+  if(typeof end!=='string'||iso(d)!==end||d.getDay()!==0||!Array.isArray(fares)||fares.length!==7||!fares.every(x=>x===null||amount(x))||!amount(bonus))throw Error()
+  const total=fares.reduce((a,b)=>a+b,0)
+  if(!(total+bonus))throw Error()
+  pending={end,fares,bonus}
+  $('summary').textContent='สิ้นสุด '+thai(end)+' · ค่าจัดส่ง '+cash(total)+' · อินเซนทีฟ '+cash(bonus)+' · รวม '+cash(total+bonus)
+  $('review').showModal()
+ }catch{alert('ไม่สามารถอ่านไฟล์รายงานได้')}
+}
+$('accept').onclick=()=>{
+ const {end,fares,bonus}=pending, service=$('provider').value
+ const incoming=[]
+ function add(i,fare,incentive){
+  const day=new Date(end+'T12:00')
+  day.setDate(day.getDate()+i-6)
+  incoming.push({date:iso(day),service,fare,incentive,customerTip:0,tip:0,km:'',fuel:0,other:0,maintenance:0,fuelMode:'auto',fuelRate:prefs.price,statementEnd:end})
+ }
+ fares.forEach((v,i)=>{if(v!==null)add(i,v,0)})
+ if(bonus)add(6,0,bonus)
+ try{
+  const existing=JSON.parse(localStorage.getItem(key)||'[]')
+  if(existing.some(r=>r.statementEnd===end||(!r.kind&&r.service===service&&incoming.some(n=>n.date===r.date))))return alert('พบข้อมูลสัปดาห์นี้แล้ว ไม่ได้นำเข้าซ้ำ')
+  localStorage.setItem(key+'.view','real')
+  localStorage.setItem(key,JSON.stringify([...incoming,...existing]))
+ }catch{return alert('บันทึกข้อมูลไม่ได้')}
+ demo=false;loadView();mode=1;$('day').value=end
+ $('review').close();$('prefs').close();render();window.scrollTo(0,0)
+}
 let demo=false
 try{demo=localStorage.getItem(key+'.view')==='demo'}catch{}
 let prefs
@@ -257,8 +305,10 @@ $('servicePeriod').textContent=['รายวัน','รายสัปดา�
 const income=sum(plus),km=sum(r=>+r.km)
 $('heading').textContent='รายได้สุทธิ'+['รายวัน','รายสัปดาห์','รายเดือน','รายปี','ทั้งหมด'][mode]
 
-$('distance').textContent=fmt(km)
-$('rate').textContent=km?cash(income/km):'—'
+const incomplete=rows.some(r=>r.statementEnd&&+r.fare&&r.km==='')
+ if(incomplete)$('heading').textContent='รายได้ก่อนหักค่าใช้จ่ายครบถ้วน'
+ $('distance').textContent=incomplete&&!km?'—':fmt(km)
+$('rate').textContent=km&&!incomplete?cash(income/km):'—'
 $('total').textContent=rows.length+' รายการ'
 $('picker').style.display=mode===4?'none':'flex'
 $('range').textContent=[thai(lo),(lo.slice(0,7)===hi.slice(0,7)?a.getDate():thai(lo))+' – '+thai(hi),a.toLocaleDateString('th-TH',{month:'long',year:'numeric'}),a.getFullYear()+543][mode]||''
@@ -303,7 +353,7 @@ $('list').innerHTML=rows.length?'':'<p>ยังไม่มีรายกา�
 for(let r of rows){
 let btn=document.createElement('button');btn.className='row entry'
 btn.innerHTML='<span><b></b><small></small></span><span><b></b><small>แก้ไข ›</small></span>'
-btn.querySelector('b').textContent=r.service+' · '+fmt(+r.km)+' กม.'
+btn.querySelector('b').textContent=r.service+' · '+(r.statementEnd&&!+r.fare?'อินเซนทีฟรายสัปดาห์':r.statementEnd&&!+r.km?'ค่าจัดส่ง':fmt(+r.km)+' กม.')
 btn.querySelector('small').textContent=thai(r.date)+(+r.maintenance?' · บำรุงรักษา '+cash(+r.maintenance):'')
 btn.querySelectorAll('b')[1].textContent=cash(plus(r))
 btn.insertAdjacentHTML('afterbegin',serviceIcon(r.service))
@@ -391,7 +441,7 @@ if(old&&![...select.options].some(o=>o.value===old)){
 }
 $('oldTip').hidden=!Number(data[i]?.tip)
 index=i;f.reset();f.elements.count.value="1";$('title').textContent=demo?'ทดลองบันทึกตัวอย่าง':i<0?'เพิ่มรายการ':'แก้ไขรายการ';$('del').hidden=i<0
-for(let [k,v] of Object.entries(data[i]||{date:mode===4?anchor():$('day').value||today()}))f.elements[k].value=v
+for(let [k,v] of Object.entries(data[i]||{date:mode===4?anchor():$('day').value||today()}))if(f.elements[k])f.elements[k].value=v
 fuelRate.value=data[i]?.fuelRate??(i<0?prefs.price:1)
 fuelMode.value=data[i]?.fuelMode||(i<0?'auto':'manual')
 updateFuel()
@@ -415,6 +465,7 @@ f.onsubmit=e=>{
  e.preventDefault()
  updateFuel()
  const record=Object.fromEntries(new FormData(f))
+ if(data[index]?.statementEnd)record.statementEnd=data[index].statementEnd
  if(index<0 && +record.maintenance>0 && !+record.km && !plus(record) && !+record.fuel && !+record.other){
   record.kind='repair'
   record.service=''
