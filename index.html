@@ -110,7 +110,7 @@ body:has(#prefs[open]) #settings{color:#00856c}
 #deleteBox{max-width:360px;text-align:center;padding:22px}
 #deleteBox p{overflow-wrap:anywhere;margin:12px 0 20px;font-size:14px}
 #deleteBox button{flex:1;padding:12px 6px;font-weight:600;border-radius:14px;background:#f0f4f8}
-#deleteBox #confirmDelete{background:#c72540;color:white}
+#resetAll{background:#fff1f3;color:#b92038;margin-top:10px}#wipe button{min-height:44px;padding:10px;border-radius:12px}#erase,#deleteBox #confirmDelete{background:#c72540;color:white}
 #deleteError{color:#b32339;margin-bottom:10px}
 #del,#noteDelete{color:#bd233e;background:#fff0f2}
 </style>
@@ -153,7 +153,13 @@ body:has(#prefs[open]) #settings{color:#00856c}
 <div class="row"><h2 id="prefsTitle">ตั้งค่า</h2><button type="button" onclick="this.closest('dialog').close()">ปิด</button></div>
 <small id="prefsMode" class="wide"></small><label class="wide">ค่าน้ำมัน (บาท/กม.)<input id="price" type="number" min="0" max="9999" step=".01" inputmode="decimal" required></label>
 <small class="wide">ใช้กับรายการใหม่เท่านั้น รายการเดิมจะใช้อัตราเดิม</small>
-<button class="primary wide">บันทึกการตั้งค่า</button></form></dialog>
+<button class="primary wide">บันทึกการตั้งค่า</button>
+<button type="button" id="resetAll" class="wide">ล้างข้อมูลทั้งหมด</button></form></dialog>
+<dialog id="wipe" aria-labelledby="wipeTitle">
+<h2 id="wipeTitle">ล้างข้อมูลทั้งหมด?</h2>
+<p>ลบรายการจริงและข้อมูลตัวอย่างทุกวัน รวมถึงวันหยุดและการตั้งค่าในเบราว์เซอร์นี้ถาวร กู้คืนไม่ได้ ค่าน้ำมันจะกลับเป็น 1 บาท/กม.</p>
+<div class="row"><button id="keep" autofocus>ยกเลิก</button><button id="erase">ยืนยันล้างข้อมูล</button></div>
+</dialog>
 <dialog id="noteBox"><form id="noteForm">
 <div class="row"><h2 id="noteTitle"></h2><button type="button" onclick="this.closest('dialog').close()">ปิด</button></div>
 <label class="wide">วันที่<input type="date" id="noteDate" required></label>
@@ -175,40 +181,55 @@ body:has(#prefs[open]) #settings{color:#00856c}
 const $=id=>document.getElementById(id), f=$('form'), key='grab-log-v1', tabs=[...document.querySelectorAll('nav button')]
 const iso=d=>new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10),today=()=>iso(new Date()), fmt=n=>n.toLocaleString('th-TH',{maximumFractionDigits:2}), cash=n=>'฿'+n.toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2}), thai=s=>new Date(s+'T12:00').toLocaleDateString('th-TH',{dateStyle:'medium'})
 let data=[],mode=1,index
-function sample(){
-return [[27,20,2030],[26,12,1500],[25,12,1540],[25,3,360],[24,8,950],[23,11,1476],[23,3,324],[22,15,1850],[21,9,1160],[21,3,340]]
-.map(([day,count,fare])=>({date:'2026-12-'+day,service:count===3?(day===25?'Grab Car':'Grab Bike'):'Bolt',count,km:count*(count===3?6:10),fare:fare-count*12,customerTip:count*2,incentive:count*10,tip:0,fuel:count*(count===3?6:10),fuelMode:'auto',other:0}))
-}
-const anchor=()=>demo?'2026-12-27':today()
-let demo=true
-try{demo=localStorage.getItem(key+'.view')==='demo'||(!localStorage.getItem(key)&&!localStorage.getItem(key+'.view'))}catch{}
+const anchor=today
+let demo=false
+try{demo=localStorage.getItem(key+'.view')==='demo'}catch{}
 let prefs
 const prefsKey=()=>key+(demo?'.demoPrefs.'+today():'.prefs')
 function loadView(){
  prefs={price:1}
  try{Object.assign(prefs,JSON.parse(localStorage.getItem(prefsKey())))}catch{}
- data=demo?sample():[]
+ data=[]
  try{
  const stored=localStorage.getItem(demo?key+'.demo2.'+today():key)
  if(stored)data=JSON.parse(stored)
  for(const r of data){
   if(r.service==='GrabBike')r.service='Grab Bike'
   if(r.service==='GrabCar')r.service='Grab Car'
-  if(demo&&r.service==='Grab')r.service=r.date==='2026-12-25'?'Grab Car':'Grab Bike'
  }
  }catch{if(!demo)alert('อ่านข้อมูลไม่ได้ กรุณาตรวจสอบการตั้งค่าเบราว์เซอร์')}
  $('status').textContent=demo?'ข้อมูลตัวอย่าง':'ข้อมูลของฉัน'
- $('switch').textContent=demo?'ใช้ข้อมูลของฉัน':'ดูตัวอย่าง'
+ $('switch').textContent=demo?'ใช้ข้อมูลของฉัน':'โหมดทดลอง'
  $('add').lastChild.textContent=demo?'ลองเพิ่ม':'เพิ่มรายการ'
- document.querySelector('footer').textContent=demo?'ข้อมูลสมมติสำหรับทดลองใช้งาน แยกจากข้อมูลจริงและเริ่มใหม่ทุกวัน':'ข้อมูลเก็บไว้ในเบราว์เซอร์นี้เท่านั้น · ส่งออก CSV เพื่อสำรองข้อมูลทั้งหมด'
+ document.querySelector('footer').textContent=demo?'รายการทดลอง แยกจากข้อมูลจริงและเริ่มใหม่ทุกวัน':'ข้อมูลเก็บไว้ในเบราว์เซอร์นี้เท่านั้น · ส่งออก CSV เพื่อสำรองข้อมูลทั้งหมด'
 }
 $('switch').onclick=()=>{
  demo=!demo
  try{localStorage.setItem(key+'.view',demo?'demo':'real')}catch{}
  loadView();mode=1;$('day').value=anchor();render()
 }
+$('resetAll').onclick=()=>$('wipe').showModal()
+$('keep').onclick=()=>$('wipe').close()
+const belongsToApp=k=>k===key||k.startsWith(key+'.')
+$('erase').onclick=()=>{
+ try{
+  for(const k of Object.keys(localStorage).filter(belongsToApp))localStorage.removeItem(k)
+  if(Object.keys(localStorage).some(belongsToApp))throw Error()
+ }catch{return alert('ล้างข้อมูลไม่สำเร็จ โปรดตรวจสอบสิทธิ์การจัดเก็บข้อมูล')}
+ location.reload()
+}
+window.addEventListener('storage',e=>{
+ if(e.key===null||(belongsToApp(e.key)&&e.newValue===null))location.reload()
+})
 loadView()
 $('day').value=anchor()
+window.addEventListener('hashchange',openReset)
+openReset()
+function openReset(){
+ if(location.hash!=='#reset')return
+ history.replaceState(null,'',location.pathname+location.search)
+ $('wipe').showModal()
+}
 for(let el of f.querySelectorAll('[type=number]')){el.min=0;el.max=99999999;if(el.name!='count'){el.step='.01';el.placeholder='0.00';el.inputMode='decimal'}}
 const plus=r=>+r.fare + Number(r.incentive||0) + Number(r.customerTip||0) + Number(r.tip||0),minus=r=>+r.fuel + +r.other + Number(r.maintenance||0)
 function serviceIcon(service){return service==='Bolt'?'<span class="badge" style="--bg:#e8efff;--ink:#2863ef"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 10-13h-8z"/></svg></span>':service==='Grab Bike'?'<span class="badge" style="--bg:#d9faee;--ink:#008867"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0m14 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0M5 17l4-8h7l-4 8H5m7 0L8 6H5m14 11L15 4h-3"/></svg></span>':'<span class="badge" style="--bg:#e4f5fc;--ink:#04759b"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l2-6h14l2 6v7H3zM3 12h18M6 15h2m8 0h2M5 19v2m14-2v2"/></svg></span>'}
